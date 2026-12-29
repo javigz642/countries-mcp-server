@@ -1,8 +1,13 @@
 import logging
+import os
 import sys
 
 import httpx2
+from dotenv import load_dotenv
 from mcp.server import MCPServer
+
+load_dotenv()
+API_URL = os.getenv("COUNTRIES_API_URL", "https://countries.dev")
 
 logging.basicConfig(
     level=logging.INFO,
@@ -29,7 +34,7 @@ def buscar_pais(codigo: str) -> str:
     try:
         logger.info(f"Código ISO solicitado: {codigo}")
         respuesta = httpx2.get(
-            f"https://countries.dev/alpha/{codigo}",
+            f"{API_URL}/alpha/{codigo}",
             params={"fields": "name,capital,region,population,currencies,languages"},
             timeout=10,
         )
