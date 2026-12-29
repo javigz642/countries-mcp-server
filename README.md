@@ -4,6 +4,15 @@ Servidor MCP (Model Context Protocol) en Python que permite a Claude Code consul
 
 El servidor se comunica con Claude Code mediante el transporte STDIO.
 
+## Entregas
+
+Este repositorio contiene dos ejercicios:
+
+| Ejercicio | Dónde verlo |
+|---|---|
+| 1. Servidor MCP | [Etiqueta `entrega-mcp`](https://github.com/javigz642/countries-mcp-server/tree/entrega-mcp) |
+| 2. CI/CD (Proyecto 18) | Rama `main`: apartados [Configuración](#configuración), [Tests y calidad](#tests-y-calidad) y [CI/CD](#cicd) |
+
 ## Requisitos
 
 - [uv](https://docs.astral.sh/uv/)
@@ -20,6 +29,18 @@ uv sync
 ```
 
 Este comando crea el entorno virtual e instala las dependencias con las versiones de `uv.lock`.
+
+## Configuración
+
+La dirección de la API se lee de la variable de entorno `COUNTRIES_API_URL`. Es opcional: si no existe, el servidor usa `https://countries.dev`.
+
+Para cambiarla, copia el archivo de ejemplo y edita el valor:
+
+```bash
+cp .env.example .env
+```
+
+El archivo `.env` está en `.gitignore` y no se sube al repositorio. Countries.dev no necesita clave, así que el proyecto no contiene ninguna. En GitHub Actions, la dirección se lee del secret `COUNTRIES_API_URL`.
 
 ## Uso con Claude Code
 
@@ -73,6 +94,24 @@ Con Node.js instalado, se puede probar el servidor sin Claude Code:
 npx @modelcontextprotocol/inspector uv run server.py
 ```
 
+## Tests y calidad
+
+```bash
+uv run pytest
+uv run ruff check .
+```
+
+Hay dos tests en `test_server.py`:
+
+- `test_codigo_no_valido`: con un código de tres letras, la herramienta devuelve un mensaje de error.
+- `test_pais_correcto`: con un código válido, la herramienta devuelve el nombre y la capital. La respuesta de la API está simulada, así que el test no depende de Internet.
+
+## CI/CD
+
+El pipeline está en [`.github/workflows/ci.yml`](.github/workflows/ci.yml) y se ejecuta en cada push y pull request. Instala las dependencias de `uv.lock`, revisa el código con `ruff` y ejecuta los tests.
+
+La rama `main` está protegida: solo admite cambios mediante pull request, y el merge se bloquea si el check `comprobaciones` falla. El bloqueo se probó en la [pull request nº 1](https://github.com/javigz642/countries-mcp-server/pull/1) con un test que fallaba a propósito.
+
 ## Logging
 
 El servidor registra su actividad en stderr con el módulo `logging`. No usa `print()`, porque STDIO reserva stdout para los mensajes MCP.
@@ -86,3 +125,7 @@ Herramienta detectada por Claude Code:
 Consulta real con la herramienta:
 
 ![Claude Code responde con los datos de Suiza usando el servidor countries](capturas/ejecucion.png)
+
+Merge bloqueado porque los tests fallan:
+
+![Pull request con los checks en rojo y el botón de merge desactivado](capturas/merge_bloqueado.png)
