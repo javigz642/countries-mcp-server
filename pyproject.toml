@@ -1,0 +1,10 @@
+[project]
+name = "countries-mcp-server"
+version = "0.1.0"
+description = "Servidor MCP que proporciona información de países mediante la API de Countries.dev"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "httpx2>=2.18.4",
+    "mcp[cli]>=2.4.1",
+]
