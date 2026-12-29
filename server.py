@@ -1,5 +1,6 @@
 import logging
 import sys
+
 import httpx2
 from mcp.server import MCPServer
 
@@ -11,6 +12,7 @@ logging.basicConfig(
 logger = logging.getLogger("countries")
 mcp = MCPServer("countries")
 
+
 @mcp.tool()
 def buscar_pais(codigo: str) -> str:
     """Busca un país por su código ISO de dos letras (por ejemplo, ES para España).
@@ -20,15 +22,21 @@ def buscar_pais(codigo: str) -> str:
     codigo = codigo.strip().upper()
     if len(codigo) != 2 or not codigo.isalpha():
         logger.warning("Código no válido: %r", codigo)
-        return "El código no es válido. Usa el código ISO de dos letras, por ejemplo ES."
+        return (
+            "El código no es válido. Usa el código ISO de dos letras, por ejemplo ES."
+        )
 
     try:
         logger.info(f"Código ISO solicitado: {codigo}")
-        respuesta = httpx2.get(f"https://countries.dev/alpha/{codigo}",params={"fields": "name,capital,region,population,currencies,languages"},timeout=10)
+        respuesta = httpx2.get(
+            f"https://countries.dev/alpha/{codigo}",
+            params={"fields": "name,capital,region,population,currencies,languages"},
+            timeout=10,
+        )
         if respuesta.status_code == 404:
             logger.warning(f"Pais no encontrado: {codigo}")
             return f"No se ha encontrado ningún país con el código {codigo}."
-        respuesta.raise_for_status() #lanza error si hubo alguno
+        respuesta.raise_for_status()  # lanza error si hubo alguno
     except httpx2.HTTPError:
         logger.exception("Error al consultar el pais en countries.dev")
         return "No se ha podido consultar countries.dev. Inténtalo de nuevo más tarde."
@@ -44,6 +52,7 @@ def buscar_pais(codigo: str) -> str:
         f"Idiomas: {idiomas or 'No disponible'}"
     )
 
-if __name__=="__main__":
+
+if __name__ == "__main__":
     logger.info("Servidor countries iniciado")
     mcp.run(transport="stdio")

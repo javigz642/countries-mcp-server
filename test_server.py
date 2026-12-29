@@ -1,10 +1,13 @@
 import httpx2
+
 from server import buscar_pais
+
 
 def test_codigo_no_valido():
     assert "no es válido" in buscar_pais("ESP")
 
-class RespuestaFalsa():
+
+class RespuestaFalsa:
     status_code = 200
 
     def raise_for_status(self):
@@ -20,9 +23,11 @@ class RespuestaFalsa():
             "languages": [{"name": "Spanish"}],
         }
 
+
 def test_pais_correcto(monkeypatch):
     def get_falso(*args, **kwargs):
         return RespuestaFalsa()
+
     monkeypatch.setattr(httpx2, "get", get_falso)
 
     resultado = buscar_pais("ES")
