@@ -30,7 +30,7 @@ def test_pais_correcto(monkeypatch):
 
     monkeypatch.setattr(httpx2, "get", get_falso)
 
-    resultado = buscar_pais("ES")
+    resultado = buscar_pais("ESP")
 
     assert "Nombre: España" in resultado
     assert "Capital: Capital prueba" in resultado
